@@ -37,6 +37,9 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = [
+    "live_llm: opt-in tests that call Academic Cloud SAIA",
+]
 
 [tool.ruff]
 line-length = 100

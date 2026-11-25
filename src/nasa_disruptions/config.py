@@ -1,6 +1,9 @@
 """Runtime settings loaded from the environment and an optional .env file."""
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_STRUCTURED_METHODS = frozenset({"json_schema", "function_calling", "json_mode"})
 
 
 class Settings(BaseSettings):
@@ -22,10 +25,20 @@ class Settings(BaseSettings):
     saia_base_url: str = "https://chat-ai.academiccloud.de/v1"
     saia_api_key: str = ""
     llm_model: str = ""
-    embedding_model: str = "qwen3-embedding-4b"
+    llm_structured_method: str = "json_schema"
+    # Empty until an embedding model is available. Extraction uses llm_model only.
+    embedding_model: str = ""
     embedding_dim: int = 1024
     schema_version: str = "3.0-de"
     prompt_version: str = "v3.0-de"
+
+    @field_validator("llm_structured_method")
+    @classmethod
+    def _structured_method(cls, value: str) -> str:
+        if value not in _STRUCTURED_METHODS:
+            allowed = ", ".join(sorted(_STRUCTURED_METHODS))
+            raise ValueError(f"llm_structured_method must be one of: {allowed}")
+        return value
 
 
 def get_settings() -> Settings:
