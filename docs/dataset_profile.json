@@ -1,0 +1,153 @@
+{
+  "total_files": 1574,
+  "parse_errors_count": 0,
+  "sample_parse_errors": [],
+  "date_range": {
+    "min": "2026-10-06 01:08:35+02:00",
+    "max": "2026-11-03 05:34:44+01:00"
+  },
+  "duplicate_email_bodies_count": 202,
+  "body_stats": {
+    "has_plain_body": 1574
+  },
+  "body_length_chars": {
+    "min": 425,
+    "p25": 662,
+    "median": 788,
+    "p75": 1534,
+    "p95": 2207,
+    "max": 4543
+  },
+  "threading_headers": {
+    "has_message_id": 1574,
+    "has_in_reply_to": 83,
+    "has_references": 83
+  },
+  "subject_reply_prefixes": {
+    "AW": 2,
+    "WG": 4
+  },
+  "sender_domains_counts": {
+    "deutschebahn.com": 985,
+    "abellio.de": 248,
+    "rz.etc-consult.de": 162,
+    "laenderbahn.com": 45,
+    "hsb-wr.de": 37,
+    "hans-eisenbahn.de": 31,
+    "odeg.de": 31,
+    "erfurter-bahn.de": 29,
+    "vbb.de": 4,
+    "eb-stb.de": 1,
+    "desag-holding.de": 1
+  },
+  "sample_subjects_by_domain": {
+    "deutschebahn.com": [
+      "AW: Statusbericht ENoRM 09 2026",
+      "Berichterstattung | Netz Nord-Süd | Juni 2026 - Korrektur 07_Abweichungen Fahrzeugeinsatz",
+      "Berichterstattung | Netz Nord-Süd | September 2026 - Korrektur 07_Abweichungen Fahrzeugeinsatz",
+      "Berichterstattung | Netz Nord-Süd | September 2026",
+      "DB Regio AG Monatlicher Qualitätsbericht ELGE inkl.  Importdateien IVU.control 2026-09"
+    ],
+    "abellio.de": [
+      "LB-ABRMD: 10508-1 Erstmeldung",
+      "LB-ABRMD: 10509-1 Erstmeldung",
+      "LB-ABRMD: 10509-2 Zwischenmeldung",
+      "LB-ABRMD: 10509-3 Zwischenmeldung",
+      "LB-ABRMD: 10510-1 Erstmeldung"
+    ],
+    "rz.etc-consult.de": [
+      "Aktualisierung: ODEG Teilausfall Netz NES RE1 - Linie RE1 / Änderungen gekennzeichnet mit (*)",
+      "Aktualisierung: ODEG Teilausfall Netz NES RE1 - Linie RE1 / Änderungen gekennzeichnet mit (*)",
+      "Aktualisierung: ODEG Teilausfall Netz NES RE1 - Linie RE1 / Änderungen gekennzeichnet mit (*)",
+      "Aktualisierung: ODEG Teilausfall Netz NES RE1 - Linie RE1 / Änderungen gekennzeichnet mit (*)",
+      "Aktualisierung: ODEG Teilausfall Netz NES RE1 - Linie RE1 / Änderungen gekennzeichnet mit (*)"
+    ],
+    "laenderbahn.com": [
+      "Aktualisierung: Ausfallmeldung Linie S5 Netz MDSB / Änderungen gekennzeichnet mit (*)",
+      "Aktualisierung: Ausfallmeldung Linie S5 Netz MDSB / Änderungen gekennzeichnet mit (*)",
+      "Aktualisierung: Ausfallmeldung Linie S5 Netz MDSB / Änderungen gekennzeichnet mit (*)",
+      "Aktualisierung: Ausfallmeldung Linie S5X Netz MDSB / Änderungen gekennzeichnet mit (*)",
+      "Ausfallmeldung Linie S5 Netz MDSB"
+    ],
+    "hsb-wr.de": [
+      "kein Zugriff auf RBL/INSA",
+      "Monatsbericht NASA September 2026",
+      "Tagesmeldung und Pünktlichkeiten vom 01.11.2026",
+      "Tagesmeldung und Pünktlichkeiten vom 02.11.2026",
+      "Tagesmeldung und Pünktlichkeiten vom 05.10.2026"
+    ],
+    "hans-eisenbahn.de": [
+      "AW:  Tägliche Meldung 19.10.2026_ Korrektur Daten 261019 ELA.pkt",
+      "Tägliche Meldung 01.11.2026",
+      "Tägliche Meldung 02.11.2026",
+      "tägliche Meldung 06.10.2026",
+      "tägliche Meldung 07.10.2026"
+    ],
+    "odeg.de": [
+      "ODEG: Fahrgastinformation RB10 Ausfall Berlin Südkreuz - Nauen am 16.11.2026",
+      "ODEG: Fahrgastinformation RB33 Jüterbog - Potsdam Hbf im Zeitraum 26.11. - 29.11.2026",
+      "ODEG: Fahrgastinformation RB33 Jüterbog - Treuenbrietzen am 14.11.2026",
+      "ODEG: Fahrgastinformation RB33 Potsdam Hbf - Beelitz Stadt in der Nacht 26./27.10.2026",
+      "ODEG: Fahrgastinformation RB33 Potsdam Hbf - Beelitz Stadt in der Nacht 29./30.10.2026"
+    ],
+    "erfurter-bahn.de": [
+      "Monatsbericht VV OTN September 2026 (hier: restliche Anlagen sowie Infrastrukturkostenabrechnungen)",
+      "Tagesbericht VV OTN für den 01.11.2026",
+      "Tagesbericht VV OTN für den 05.10.2026",
+      "Tagesbericht VV OTN für den 06.10.2026",
+      "Tagesbericht VV OTN für den 07.10.2026"
+    ],
+    "vbb.de": [
+      "Kontrollergebnisse RE1, RE3, RE7 vergangene Woche 05.10.2026-11.10.2026",
+      "Kontrollergebnisse RE1, RE3, RE7 vergangene Woche 12.10.2026-18.10.2026",
+      "Kontrollergebnisse RE1, RE3, RE7 vergangene Woche 19.10.2026-25.10.2026",
+      "Kontrollergebnisse RE1, RE3, RE7 vergangene Woche 26.10.2026-01.11.2026"
+    ],
+    "eb-stb.de": [
+      "Betriebsstörung (Unregelmäßigkeit)"
+    ],
+    "desag-holding.de": [
+      "HANS Berichtswesen ELA 09/26"
+    ]
+  },
+  "real_attachments_per_email_distribution": {
+    "0": 991,
+    "1": 388,
+    "2": 46,
+    "3": 64,
+    "4": 55,
+    "5": 13,
+    "6": 13,
+    "7": 2,
+    "8": 1,
+    "9": 1
+  },
+  "all_attachment_extensions": {
+    ".xlsx": 420,
+    ".png": 337,
+    ".csv": 210,
+    "no_ext": 141,
+    ".pkt": 129,
+    ".txt": 109,
+    ".pdf": 42,
+    ".jpg": 26,
+    ".zip": 12,
+    ".p7s": 2,
+    ".aus": 1,
+    ".docx": 1,
+    ".xls": 1
+  },
+  "real_attachment_extensions": {
+    ".xlsx": 420,
+    ".csv": 210,
+    "no_ext": 141,
+    ".pkt": 129,
+    ".txt": 109,
+    ".pdf": 42,
+    ".zip": 12,
+    ".aus": 1,
+    ".docx": 1,
+    ".xls": 1
+  },
+  "duplicate_real_attachments_count": 174
+}

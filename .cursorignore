@@ -1,0 +1,9 @@
+data/raw_msg/
+data/blobs/
+.env
+.venv/
+*.msg
+*.eml
+*.xlsx
+*.pkt
+*.zip

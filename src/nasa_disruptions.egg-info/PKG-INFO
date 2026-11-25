@@ -1,0 +1,23 @@
+Metadata-Version: 2.4
+Name: nasa-disruptions
+Version: 0.1.0
+Summary: NASA railway disruption email pipeline
+Requires-Python: >=3.11
+Requires-Dist: fastapi
+Requires-Dist: uvicorn[standard]
+Requires-Dist: pydantic>=2
+Requires-Dist: pydantic-settings
+Requires-Dist: sqlalchemy>=2
+Requires-Dist: psycopg[binary]
+Requires-Dist: geoalchemy2
+Requires-Dist: pgvector
+Requires-Dist: extract-msg
+Requires-Dist: pymupdf4llm
+Requires-Dist: langchain-core
+Requires-Dist: langchain-openai
+Requires-Dist: httpx
+Requires-Dist: numpy
+Requires-Dist: scikit-learn
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: ruff; extra == "dev"
