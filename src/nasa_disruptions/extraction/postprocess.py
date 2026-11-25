@@ -7,13 +7,20 @@ from nasa_disruptions.config import Settings
 from nasa_disruptions.db.models import Email, EmailAttachment
 from nasa_disruptions.extraction.schemas import (
     AffectedSection,
+    CauseCategory,
     DisruptionItem,
+    EffectType,
     EmailAttachmentRef,
     EmailHeaderMeta,
+    EmailType,
+    EndKind,
     ExtractionMeta,
     FullExtractionEnvelope,
     LLMEmailExtraction,
     ReplacementInfo,
+    ReplacementStatus,
+    ReplacementType,
+    ReportStage,
 )
 
 _WHITESPACE = re.compile(r"\s+")
@@ -37,11 +44,14 @@ _MUST_HAVE = ("start_date", "start_time", "end_time", "location", "lines", "caus
 def coerce_llm_payload(payload: dict) -> dict:
     """Move near-miss JSON keys onto the schema and drop every other key.
 
-    JSON mode does not constrain field names. Models echo ``received_at`` and
-    ``sender_domain`` from the prompt, and they write ``line_id`` or ``date``
-    instead of ``lines`` and ``start_date``.
+    JSON mode does not constrain field names or enum values. Models echo
+    ``received_at`` and ``sender_domain`` from the prompt, write ``line_id`` or
+    ``date`` instead of ``lines`` and ``start_date``, and invent status words
+    such as ``angekündigt``. Unknown enum values become the schema fallback.
     """
     data = _keep(payload, set(LLMEmailExtraction.model_fields))
+    _snap_field(data, "email_type", EmailType, EmailType.SONSTIGES)
+    _snap_field(data, "report_stage", ReportStage, ReportStage.UNBEKANNT)
     items = data.get("disruptions")
     if isinstance(items, list):
         data["disruptions"] = [_coerce_disruption(item) for item in items if isinstance(item, dict)]
@@ -134,16 +144,51 @@ def _coerce_disruption(item: dict) -> dict:
     _move_to_list(mapped, "line", "lines")
     _move_scalar(mapped, "date", "start_date")
     kept = _keep(mapped, set(DisruptionItem.model_fields))
+    _snap_field(kept, "end_kind", EndKind, EndKind.UNBEKANNT)
+    _snap_field(kept, "cause_category", CauseCategory, CauseCategory.UNBEKANNT)
+    _snap_field(kept, "effect_primary", EffectType, EffectType.SONSTIGES)
     if "affected_sections" in kept:
         kept["affected_sections"] = [
-            _keep(section, set(AffectedSection.model_fields))
+            _coerce_section(section)
             for section in kept["affected_sections"] or []
             if isinstance(section, dict)
         ]
     replacement = kept.get("replacement")
     if isinstance(replacement, dict):
-        kept["replacement"] = _keep(replacement, set(ReplacementInfo.model_fields))
+        kept["replacement"] = _coerce_replacement(replacement)
     return kept
+
+
+def _coerce_section(section: dict) -> dict:
+    kept = _keep(section, set(AffectedSection.model_fields))
+    _snap_field(kept, "effect", EffectType, EffectType.SONSTIGES)
+    return kept
+
+
+def _coerce_replacement(replacement: dict) -> dict:
+    kept = _keep(replacement, set(ReplacementInfo.model_fields))
+    _snap_field(kept, "type", ReplacementType, ReplacementType.UNBEKANNT)
+    _snap_field(kept, "status", ReplacementStatus, ReplacementStatus.UNBEKANNT)
+    return kept
+
+
+def _snap_field(data: dict, key: str, enum_cls: type, fallback: str) -> None:
+    if key in data:
+        data[key] = _snap_enum(data[key], enum_cls, fallback)
+
+
+def _snap_enum(value: object, enum_cls: type, fallback: str) -> str:
+    if isinstance(value, str):
+        text = value.strip()
+        allowed = {member.value: member.value for member in enum_cls}
+        folded = {member.value.casefold(): member.value for member in enum_cls}
+        for candidate in (text, text.replace(" ", "_"), text.replace("_", " ")):
+            if candidate in allowed:
+                return allowed[candidate]
+            match = folded.get(candidate.casefold())
+            if match is not None:
+                return match
+    return fallback
 
 
 def _move_to_list(item: dict, source: str, target: str) -> None:

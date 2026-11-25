@@ -52,6 +52,9 @@ Rule 5 — Routine mail:
 Routine daily or monthly reports, IT notices, and admin mail with no disruption
 event return disruptions: [].
 
+replacement.status is only Bestellt, Bestätigt, Aktiv, Entfällt, Nicht_möglich, or Unbekannt.
+Use Unbekannt when the email does not state one of those statuses.
+
 Dates are YYYY-MM-DD. Times are HH:MM in 24-hour form. planned is true only for
 works announced ahead of the day of travel, not for an unplanned incident.
 received_at is the anchor for relative dates such as "heute" or "morgen".

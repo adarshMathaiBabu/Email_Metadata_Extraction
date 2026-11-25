@@ -33,6 +33,7 @@ from nasa_disruptions.extraction.extractor import (
 )
 from nasa_disruptions.extraction.postprocess import (
     assemble_envelope,
+    coerce_llm_payload,
     compute_missing_fields,
     normalize_extraction,
 )
@@ -443,6 +444,39 @@ def test_json_mode_aliases_are_mapped_onto_the_schema() -> None:
     assert item.start_date == "2026-10-09"
     assert "received_at" not in dumped
     assert "sender_domain" not in dumped
+
+
+def test_unknown_replacement_status_becomes_unbekannt() -> None:
+    payload = {
+        "email_type": "Störungsmeldung",
+        "report_stage": "Erstmeldung",
+        "summary": "Störung auf der RE 15.",
+        "disruptions": [
+            {
+                "planned": False,
+                "start_date": "2026-10-06",
+                "lines": ["RE15"],
+                "end_kind": "Voraussichtlich",
+                "cause_category": "Behördliche Maßnahme",
+                "effect_primary": "Verspätung",
+                "impact_summary": "Abweichungen vom Fahrplan.",
+                "sources": ["body"],
+                "replacement": {
+                    "type": "Ersatzzug",
+                    "status": "angekündigt",
+                    "details": "auf den nachfolgenden Zug ausweichen",
+                },
+            }
+        ],
+    }
+
+    extraction = LLMEmailExtraction.model_validate(coerce_llm_payload(payload))
+    replacement = extraction.disruptions[0].replacement
+
+    assert replacement is not None
+    assert replacement.status == ReplacementStatus.UNBEKANNT
+    assert replacement.type == ReplacementType.ERSATZZUG
+    assert replacement.details == "auf den nachfolgenden Zug ausweichen"
 
 
 class _RawMessage:
