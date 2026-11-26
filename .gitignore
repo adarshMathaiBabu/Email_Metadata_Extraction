@@ -8,3 +8,4 @@ data/blobs/
 data/last_prompt.txt
 *.msg
 *.eml
+.cursor
