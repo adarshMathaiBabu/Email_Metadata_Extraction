@@ -57,6 +57,15 @@ _SAMPLES = Path(__file__).resolve().parents[1] / "docs" / "representative_sample
 _TRUNCATED = "Text gekürzt"
 
 
+@pytest.fixture(autouse=True)
+def _keep_prompt_dumps_out_of_the_repo(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Point the debug dump at a temp file so tests never write raw mail into data/."""
+    monkeypatch.setattr(
+        "nasa_disruptions.extraction.extractor._LAST_PROMPT_PATH",
+        tmp_path / "last_prompt.txt",
+    )
+
+
 class _Raw:
     def __init__(self, usage_metadata=None, response_metadata=None) -> None:
         self.usage_metadata = usage_metadata
@@ -524,6 +533,61 @@ def test_retry_increments_counter_and_accumulates_tokens() -> None:
     assert "failed validation" in retry_text
     assert "bad end_kind" in retry_text
     assert isinstance(result.extraction, LLMEmailExtraction)
+
+
+def test_llm_call_writes_last_prompt_and_survives_a_dump_error(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    prompt_path = tmp_path / "last_prompt.txt"
+    monkeypatch.setattr(
+        "nasa_disruptions.extraction.extractor._LAST_PROMPT_PATH",
+        prompt_path,
+    )
+    chat = ScriptedChat([_success(_llm())])
+
+    result = extract_llm(
+        settings=_settings(),
+        subject="DISA-Meldung",
+        received_at="2026-10-10T10:40:28+02:00",
+        sender_domain="deutschebahn.com",
+        body_clean="Ort: Halberstadt\nLinie RE11",
+        attachments_markdown=[("lage.pdf", "Teilausfall ab Halberstadt.")],
+        llm_client=chat,
+        email_id="a" * 64,
+        original_filename="meldung.msg",
+    )
+
+    text = prompt_path.read_text(encoding="utf-8")
+    system_at = text.index("=== SYSTEM ===")
+    user_at = text.index("=== USER ===")
+    assert result.extraction.summary
+    assert text.startswith("timestamp_utc: ")
+    assert "timestamp_local: " in text[:system_at]
+    assert f"email_id: {'a' * 64}" in text[:system_at]
+    assert "original_filename: meldung.msg" in text[:system_at]
+    assert "model_name: test-model" in text[:system_at]
+    assert system_at < user_at
+    assert SYSTEM_PROMPT in text[system_at:user_at]
+    assert "Ort: Halberstadt" in text[user_at:]
+    assert '<attachment filename="lage.pdf">' in text[user_at:]
+    assert "Teilausfall ab Halberstadt." in text[user_at:]
+
+    blocked = tmp_path / "blocked"
+    blocked.write_text("not a directory", encoding="utf-8")
+    monkeypatch.setattr(
+        "nasa_disruptions.extraction.extractor._LAST_PROMPT_PATH",
+        blocked / "last_prompt.txt",
+    )
+    again = extract_llm(
+        settings=_settings(),
+        subject="DISA-Meldung",
+        received_at=None,
+        sender_domain=None,
+        body_clean="Ort: Halberstadt",
+        llm_client=ScriptedChat([_success(_llm())]),
+    )
+    assert isinstance(again.extraction, LLMEmailExtraction)
 
 
 def test_validation_error_after_two_retries() -> None:

@@ -1,12 +1,14 @@
 """Call Academic Cloud SAIA and store one extraction per email and run."""
 
 import json
+import logging
 import re
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from datetime import time as clock_time
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
@@ -35,9 +37,12 @@ from nasa_disruptions.extraction.schemas import (
     ReportStage,
 )
 
+logger = logging.getLogger(__name__)
+
 _MAX_VALIDATION_RETRIES = 2
 _SCHEMA_FALLBACK = "function_calling"
 _STATUS_IN_MESSAGE = re.compile(r"error code:\s*(400|422)\b", re.IGNORECASE)
+_LAST_PROMPT_PATH = Path("data/last_prompt.txt")
 
 
 class StructuredOutputMethodError(RuntimeError):
@@ -77,6 +82,48 @@ def build_chat_model(settings: Settings) -> ChatOpenAI:
     )
 
 
+def _dump_last_prompt(
+    messages: Sequence[BaseMessage],
+    *,
+    settings: Settings,
+    email_id: str | None,
+    original_filename: str | None,
+) -> None:
+    """Overwrite ``data/last_prompt.txt`` with the prompt about to be sent.
+
+    Bucket C mail never reaches this helper. A write failure is logged and
+    does not affect extraction.
+    """
+    try:
+        system_text = _message_text(messages[0]) if messages else ""
+        user_text = _message_text(messages[1]) if len(messages) > 1 else ""
+        local_now = datetime.now().astimezone()
+        utc_now = local_now.astimezone(UTC)
+        header = "\n".join(
+            [
+                f"timestamp_utc: {utc_now.isoformat()}",
+                f"timestamp_local: {local_now.isoformat()}",
+                f"email_id: {email_id or ''}",
+                f"original_filename: {original_filename or ''}",
+                f"model_name: {settings.llm_model or ''}",
+            ]
+        )
+        body = (
+            f"{header}\n\n=== SYSTEM ===\n{system_text}\n\n=== USER ===\n{user_text}\n"
+        )
+        _LAST_PROMPT_PATH.parent.mkdir(parents=True, exist_ok=True)
+        _LAST_PROMPT_PATH.write_text(body, encoding="utf-8")
+    except Exception:
+        logger.warning("Could not write LLM prompt debug file", exc_info=True)
+
+
+def _message_text(message: BaseMessage) -> str:
+    content = message.content
+    if isinstance(content, str):
+        return content
+    return json.dumps(content, ensure_ascii=False)
+
+
 def extract_llm(
     *,
     settings: Settings,
@@ -86,6 +133,8 @@ def extract_llm(
     body_clean: str | None,
     attachments_markdown: Sequence[tuple[str, str]] | None = None,
     llm_client: Any | None = None,
+    email_id: str | None = None,
+    original_filename: str | None = None,
 ) -> LlmCallResult:
     """Run structured extraction, retrying twice on a schema parse failure.
 
@@ -112,6 +161,12 @@ def extract_llm(
     tokens_output = 0
     latency_ms = 0
     fell_back = False
+    _dump_last_prompt(
+        messages,
+        settings=settings,
+        email_id=email_id,
+        original_filename=original_filename,
+    )
 
     while True:
         started = time.perf_counter()
@@ -221,6 +276,8 @@ def extract_and_persist_email(
             body_clean=email.body_clean or "",
             attachments_markdown=_prompt_attachments(attachments),
             llm_client=llm_client,
+            email_id=email.email_id,
+            original_filename=email.original_filename,
         )
         envelope = assemble_envelope(
             settings=settings,
