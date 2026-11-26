@@ -21,8 +21,11 @@ logger = logging.getLogger(__name__)
 
 BERLIN = ZoneInfo("Europe/Berlin")
 
+_DOCUMENT_EXTENSIONS = {".pdf", ".docx", ".txt"}
+_TABULAR_EXTENSIONS = {".xlsx", ".xls", ".csv", ".pkt", ".zip", ".aus"}
+_KEPT_EXTENSIONS = _DOCUMENT_EXTENSIONS | _TABULAR_EXTENSIONS
 _SIGNATURE_EXTENSIONS = {".p7s", ".vcf", ".ics"}
-_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico"}
+_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".svg"}
 _SMALL_IMAGE_BYTES = 25_000
 _IMAGE_MAGICS = (
     b"\x89PNG\r\n\x1a\n",
@@ -66,18 +69,45 @@ class ParsedEmail:
     attachments: list[ParsedAttachment]
 
 
+def _normalized_extension(extension: str | None) -> str:
+    """Return a lower-case suffix, or ``""`` when the attachment has none.
+
+    ``Path(".PDF").suffix`` is empty: pathlib treats a leading-dot name as
+    having no extension. A value that is already only a suffix keeps it.
+    """
+    if not extension:
+        return ""
+    suffix = Path(extension).suffix.lower().strip()
+    if suffix:
+        return suffix
+    text = extension.lower().strip()
+    if text.startswith(".") and "." not in text[1:]:
+        return text
+    return ""
+
+
 def attachment_ignore_reason(
     extension: str | None,
     content_id: str | None,
     raw: bytes,
     size_bytes: int,
 ) -> str | None:
-    """Return why an attachment is junk, or ``None`` when it should be parsed later."""
-    if extension in _SIGNATURE_EXTENSIONS:
+    """Return why an attachment is junk, or ``None`` when it should be kept.
+
+    Document and tabular extensions are never junk, even with a content id or
+    a small size. Content-id and small-image rules apply only to images and
+    extensionless files. Signature and contact metadata are always ignored.
+    """
+    ext = _normalized_extension(extension)
+    if ext in _KEPT_EXTENSIONS:
+        return None
+    if ext in _SIGNATURE_EXTENSIONS:
         return "signature_or_metadata_file"
+    if ext not in _IMAGE_EXTENSIONS and ext != "":
+        return None
     if content_id:
         return "inline_cid_asset"
-    looks_like_image = extension in _IMAGE_EXTENSIONS or _has_image_magic(raw)
+    looks_like_image = ext in _IMAGE_EXTENSIONS or _has_image_magic(raw)
     if looks_like_image and size_bytes < _SMALL_IMAGE_BYTES:
         return "small_inline_image"
     return None
@@ -288,7 +318,7 @@ def _attachment_filename(att: object) -> str:
 
 
 def _filename_extension(filename: str) -> str | None:
-    suffix = Path(filename).suffix.lower()
+    suffix = Path(filename).suffix.lower().strip()
     return suffix or None
 
 

@@ -174,6 +174,32 @@ def test_signature_cid_and_small_image_rules() -> None:
     assert attachment_ignore_reason(".xlsx", None, b"PK\x03\x04", 8) is None
 
 
+def test_inline_pdf_with_content_id_is_not_ignored(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    payload = b"%PDF-1.7" + b"\x00" * (15_000 - len(b"%PDF-1.7"))
+    assert attachment_ignore_reason(".PDF", "cid-1", payload, 15_000) is None
+
+    message = FakeMessage(
+        attachments=[
+            FakeAttachment(payload, long_filename="bericht.PDF", cid="cid-bericht"),
+        ],
+    )
+    _use_message(monkeypatch, message)
+
+    parsed = parse_msg_file(_write_msg(tmp_path), tmp_path / "blobs")
+
+    assert len(parsed.attachments) == 1
+    pdf = parsed.attachments[0]
+    assert pdf.filename == "bericht.PDF"
+    assert pdf.extension == ".pdf"
+    assert pdf.content_id == "cid-bericht"
+    assert pdf.size_bytes == 15_000
+    assert pdf.is_ignored is False
+    assert pdf.ignore_reason is None
+
+
 def test_parse_triages_logos_signatures_and_real_files(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
