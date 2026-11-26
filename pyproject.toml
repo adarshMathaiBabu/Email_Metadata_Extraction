@@ -5,6 +5,7 @@ description = "NASA railway disruption email pipeline"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi",
+    "python-multipart",
     "uvicorn[standard]",
     "pydantic>=2",
     "pydantic-settings",
