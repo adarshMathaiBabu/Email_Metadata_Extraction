@@ -3,9 +3,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
-data/raw_msg/
-data/blobs/
-data/last_prompt.txt
 *.msg
 *.eml
 .cursor
+data/
